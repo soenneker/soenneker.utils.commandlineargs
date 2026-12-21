@@ -138,7 +138,11 @@ public sealed class CommandLineArgsUtil : ICommandLineArgsUtil
             return false;
 
         // Preserve ToInt semantics: the return value indicates presence, invalid numbers map to zero.
-        int.TryParse(arg.AsSpan(start), NumberStyles.Integer, CultureEnUsCache.Instance, out value);
+        ReadOnlySpan<char> text = arg.AsSpan(start);
+        if (text.Length == 1 && char.IsAsciiDigit(text[0]))
+            value = text[0] - '0';
+        else
+            int.TryParse(text, NumberStyles.Integer, CultureEnUsCache.Instance, out value);
         return true;
     }
 }
