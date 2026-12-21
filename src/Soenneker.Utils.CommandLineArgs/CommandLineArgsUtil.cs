@@ -46,10 +46,8 @@ public sealed class CommandLineArgsUtil : ICommandLineArgsUtil
 
         for (int i = 0; i < args.Length; i++)
         {
-            if (string.Equals(args[i], key, StringComparison.Ordinal))
-                return true;
-
-            if (StartsWithKeyAndEquals(args[i], key))
+            string current = args[i];
+            if (current.Length == key.Length ? current == key : StartsWithKeyAndEquals(current, key))
                 return true;
         }
 
@@ -81,22 +79,23 @@ public sealed class CommandLineArgsUtil : ICommandLineArgsUtil
         {
             string current = args[i];
 
+            if (current.Length == key.Length)
+            {
+                if (current != key)
+                    continue;
+
+                if (i + 1 == args.Length)
+                    return false;
+
+                value = args[i + 1];
+                return true;
+            }
+
             if (StartsWithKeyAndEquals(current, key))
             {
                 value = current;
                 start = key.Length + 1;
                 return true;
-            }
-
-            if (string.Equals(current, key, StringComparison.Ordinal))
-            {
-                if (i + 1 < args.Length)
-                {
-                    value = args[i + 1];
-                    return true;
-                }
-
-                return false;
             }
         }
 

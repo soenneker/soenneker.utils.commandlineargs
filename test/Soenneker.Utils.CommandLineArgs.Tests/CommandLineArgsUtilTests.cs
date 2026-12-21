@@ -25,4 +25,17 @@ public sealed class CommandLineArgsUtilTests : HostedUnitTest
             !args.TryGet("--count", out string raw) || raw != "-42")
             throw new System.InvalidOperationException("Unexpected command line value.");
     }
+
+    [Test]
+    public void Lookup_preserves_first_match_and_observes_argument_changes()
+    {
+        var args = new CommandLineArgsUtil(["--foo=", "--FOO", "--food=2", "--foo=3", "--foo", "4", "--flag"]);
+        if (!args.Contains("--flag") || args.TryGet("--flag", out _) || args.Contains("--fo") ||
+            !args.TryGetInt("--foo", out int first) || first != 3)
+            throw new System.InvalidOperationException("Unexpected key match.");
+
+        args.Args[3] = "--bar";
+        if (!args.TryGet("--foo", out string value) || value != "4")
+            throw new System.InvalidOperationException("Expected the updated argument list.");
+    }
 }
